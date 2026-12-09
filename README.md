@@ -68,6 +68,7 @@ Tests cover fees, transfer creation and retrieval, invalid amounts, recipient ow
 GitHub Actions runs the tests and packages the application on pushes and pull requests.
 
 ## API
+http://localhost:9099/
 
 | Method | Endpoint | Behaviour |
 |---|---|---|
