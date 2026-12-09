@@ -68,17 +68,36 @@ Tests cover fees, transfer creation and retrieval, invalid amounts, recipient ow
 GitHub Actions runs the tests and packages the application on pushes and pull requests.
 
 ## API
-http://localhost:9099/
 
-| Method | Endpoint | Behaviour |
-|---|---|---|
-| GET | `/health` | Checks database connectivity |
-| POST | `/transfers` | Creates a pending transfer |
-| GET | `/transfers/{id}` | Retrieves a transfer |
-| PATCH | `/transfers/{id}/cancel` | Cancels a pending transfer |
-| GET | `/customers/{id}/transfers` | Lists transfers newest first; optional `?status=PENDING` |
+Base URL: `http://localhost:9099`
 
-Example POST body:
+Use the Postman desktop application. Create an HTTP request, select its method, enter the URL and click Send. Set Authorization to No Auth.
+
+These examples use the supplied seed data.
+
+### Check Health
+
+Send:
+
+```text
+GET http://localhost:9099/health
+```
+
+Expected: HTTP 200 with:
+
+```json
+{"status":"ok"}
+```
+
+### Create a Transfer
+
+Send:
+
+```text
+POST http://localhost:9099/transfers
+```
+
+Select Body → raw → JSON and enter:
 
 ```json
 {
@@ -88,8 +107,28 @@ Example POST body:
 }
 ```
 
-This produces a fee of USD 3.00 and a total of USD 103.00.
+Expected: HTTP 201, fee `3.00`, total `103.00` and status `PENDING`.
 
+Copy the returned `id`. Replace `<id>` below with that number.
+
+### Fetch, List and Cancel
+
+GET and PATCH requests below do not require a body.
+
+| Check | Method and URL | Expected |
+|---|---|---|
+| Fetch created transfer | `GET http://localhost:9099/transfers/<id>` | 200 with the transfer |
+| List customer transfers | `GET http://localhost:9099/customers/1/transfers` | 200, newest first |
+| Filter by status | `GET http://localhost:9099/customers/1/transfers?status=PENDING` | 200, pending transfers only |
+| Cancel created transfer | `PATCH http://localhost:9099/transfers/<id>/cancel` | 200, status `CANCELLED` |
+| Repeat cancellation | Repeat the same PATCH request | 409 |
+| Fetch a missing transfer | `GET http://localhost:9099/transfers/999999` | 404 |
+
+### Check Validation
+
+Repeat the POST request with `amount` set to `9.99`, then `1000.01`.
+
+Both should return HTTP 400 with a `detail` field explaining the invalid amount.
 ## SQL Queries
 
 Run the three reporting queries:
