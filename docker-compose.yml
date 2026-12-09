@@ -17,6 +17,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  api:
+    build: .
+    environment:
+      SERVER_PORT: "9099"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:9099:9099"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:
